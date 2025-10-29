@@ -3,8 +3,8 @@ import { Button } from '@/components/ui/button';
 export function Hero() {
   return (
     <section className="relative py-20 text-center bg-background md:py-32">
-      <div className="container z-10">
-        <div className="max-w-4xl mx-auto">
+      <div className="container z-10 flex flex-col items-center">
+        <div className="max-w-4xl">
           <h1 className="text-4xl font-extrabold tracking-tight md:text-6xl lg:text-7xl font-headline">
             Reliable Cron Job Scheduling & Monitoring
           </h1>
