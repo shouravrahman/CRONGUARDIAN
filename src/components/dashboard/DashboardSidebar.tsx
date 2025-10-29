@@ -33,7 +33,7 @@ const menuItems = [
 
 const bottomMenuItems = [
   { href: '/dashboard/account', label: 'Account', icon: Settings },
-  { href: '#', label: 'Support', icon: HelpCircle },
+  { href: '/dashboard/support', label: 'Support', icon: HelpCircle },
 ];
 
 export function DashboardSidebar() {
