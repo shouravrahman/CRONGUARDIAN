@@ -1,0 +1,371 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user in the CronGuardian system.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user."
+        },
+        "email": {
+          "type": "string",
+          "description": "User's email address.",
+          "format": "email"
+        },
+        "firstName": {
+          "type": "string",
+          "description": "User's first name."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "User's last name."
+        },
+        "teamIds": {
+          "type": "array",
+          "description": "References to Teams the user belongs to. (Relationship: User N:N Team)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "firstName",
+        "lastName"
+      ]
+    },
+    "Team": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Team",
+      "type": "object",
+      "description": "Represents a team of users within CronGuardian.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the team."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the team."
+        },
+        "userIds": {
+          "type": "array",
+          "description": "References to Users that belong to the team. (Relationship: User N:N Team)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ]
+    },
+    "Scheduler": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Scheduler",
+      "type": "object",
+      "description": "Represents a scheduled job.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the scheduler."
+        },
+        "teamId": {
+          "type": "string",
+          "description": "Reference to Team that owns this scheduler. (Relationship: Team 1:N Scheduler)"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the scheduled job."
+        },
+        "schedule": {
+          "type": "string",
+          "description": "Cron expression or time interval for the schedule."
+        },
+        "targetUrl": {
+          "type": "string",
+          "description": "URL to be called when the job is executed."
+        },
+        "httpMethod": {
+          "type": "string",
+          "description": "HTTP method to use when calling the target URL (e.g., GET, POST)."
+        },
+        "headers": {
+          "type": "string",
+          "description": "HTTP headers to send when calling the target URL."
+        },
+        "payload": {
+          "type": "string",
+          "description": "The http body payload."
+        }
+      },
+      "required": [
+        "id",
+        "teamId",
+        "name",
+        "schedule",
+        "targetUrl",
+        "httpMethod"
+      ]
+    },
+    "Monitor": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Monitor",
+      "type": "object",
+      "description": "Represents a monitor for a scheduled job.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the monitor."
+        },
+        "schedulerId": {
+          "type": "string",
+          "description": "Reference to Scheduler being monitored. (Relationship: Scheduler 1:N Monitor)"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the monitor."
+        },
+        "expectedInterval": {
+          "type": "string",
+          "description": "Expected interval for the job to run."
+        },
+        "alertThreshold": {
+          "type": "number",
+          "description": "Threshold for alerting if the job runs longer than expected."
+        },
+        "alertChannels": {
+          "type": "array",
+          "description": "List of alert channels (e.g., email, Slack, SMS).",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "schedulerId",
+        "name",
+        "expectedInterval",
+        "alertThreshold",
+        "alertChannels"
+      ]
+    },
+    "Log": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Log",
+      "type": "object",
+      "description": "Represents a log entry for a scheduled job.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the log entry."
+        },
+        "schedulerId": {
+          "type": "string",
+          "description": "Reference to Scheduler the log belongs to. (Relationship: Scheduler 1:N Log)"
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Timestamp of the log entry.",
+          "format": "date-time"
+        },
+        "message": {
+          "type": "string",
+          "description": "Log message."
+        },
+        "level": {
+          "type": "string",
+          "description": "Log level (e.g., INFO, WARN, ERROR)."
+        }
+      },
+      "required": [
+        "id",
+        "schedulerId",
+        "timestamp",
+        "message",
+        "level"
+      ]
+    },
+    "Alert": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Alert",
+      "type": "object",
+      "description": "Represents an alert triggered by a monitor.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the alert."
+        },
+        "monitorId": {
+          "type": "string",
+          "description": "Reference to Monitor that triggered the alert. (Relationship: Monitor 1:N Alert)"
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Timestamp of when the alert was triggered.",
+          "format": "date-time"
+        },
+        "message": {
+          "type": "string",
+          "description": "Alert message."
+        },
+        "channel": {
+          "type": "string",
+          "description": "Channel the alert was sent through (e.g., email, Slack, SMS)."
+        }
+      },
+      "required": [
+        "id",
+        "monitorId",
+        "timestamp",
+        "message",
+        "channel"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profile information.  Access is restricted to the user themselves.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/teams/{teamId}",
+        "definition": {
+          "entityName": "Team",
+          "schema": {
+            "$ref": "#/backend/entities/Team"
+          },
+          "description": "Stores team information.  Access is granted to team members.",
+          "params": [
+            {
+              "name": "teamId",
+              "description": "The unique identifier of the team."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/teams/{teamId}/schedulers/{schedulerId}",
+        "definition": {
+          "entityName": "Scheduler",
+          "schema": {
+            "$ref": "#/backend/entities/Scheduler"
+          },
+          "description": "Stores scheduled jobs associated with a team. Includes denormalized 'teamId' for authorization independence.",
+          "params": [
+            {
+              "name": "teamId",
+              "description": "The unique identifier of the team."
+            },
+            {
+              "name": "schedulerId",
+              "description": "The unique identifier of the scheduler."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/teams/{teamId}/schedulers/{schedulerId}/monitors/{monitorId}",
+        "definition": {
+          "entityName": "Monitor",
+          "schema": {
+            "$ref": "#/backend/entities/Monitor"
+          },
+          "description": "Stores monitors for scheduled jobs. Includes denormalized 'teamId' for authorization independence.",
+          "params": [
+            {
+              "name": "teamId",
+              "description": "The unique identifier of the team."
+            },
+            {
+              "name": "schedulerId",
+              "description": "The unique identifier of the scheduler."
+            },
+            {
+              "name": "monitorId",
+              "description": "The unique identifier of the monitor."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/teams/{teamId}/schedulers/{schedulerId}/logs/{logId}",
+        "definition": {
+          "entityName": "Log",
+          "schema": {
+            "$ref": "#/backend/entities/Log"
+          },
+          "description": "Stores log entries for scheduled jobs. Includes denormalized 'teamId' for authorization independence.",
+          "params": [
+            {
+              "name": "teamId",
+              "description": "The unique identifier of the team."
+            },
+            {
+              "name": "schedulerId",
+              "description": "The unique identifier of the scheduler."
+            },
+            {
+              "name": "logId",
+              "description": "The unique identifier of the log entry."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/teams/{teamId}/schedulers/{schedulerId}/monitors/{monitorId}/alerts/{alertId}",
+        "definition": {
+          "entityName": "Alert",
+          "schema": {
+            "$ref": "#/backend/entities/Alert"
+          },
+          "description": "Stores alerts triggered by monitors. Includes denormalized 'teamId' for authorization independence.",
+          "params": [
+            {
+              "name": "teamId",
+              "description": "The unique identifier of the team."
+            },
+            {
+              "name": "schedulerId",
+              "description": "The unique identifier of the scheduler."
+            },
+            {
+              "name": "monitorId",
+              "description": "The unique identifier of the monitor."
+            },
+            {
+              "name": "alertId",
+              "description": "The unique identifier of the alert."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to provide a secure and scalable foundation for CronGuardian, emphasizing authorization independence and ease of debugging. It leverages denormalization and structural segregation to simplify security rules and improve query performance.\n\n**Authorization Independence:**\n\n*   **Team Membership Denormalization:**  The `schedulers`, `monitors`, `logs`, and `alerts` subcollections all include the `teamId` to avoid hierarchical `get()` calls for authorization. This allows security rules to independently verify a user's access based on the `teamId` claim in their authentication token without needing to read the parent `Team` document.\n\n**Structural Segregation:**\n\n*   Each collection serves a specific purpose and contains documents with uniform security requirements.\n*   User data is stored in a dedicated `/users/{userId}` collection, ensuring that access to user profiles is strictly controlled.\n\n**Access Modeling:**\n\n*   **Path-Based Ownership:** User-specific data (e.g., profile information) is stored under `/users/{userId}`, making ownership clear and enforceable through security rules.\n*   **Team-Based Access:** Schedulers, monitors, logs, and alerts are associated with teams. Access control is managed through the denormalized `teamId` on each document, ensuring that only team members can view and modify these resources.\n\n**QAPs (Rules are not Filters):**\n\n*   The segregation of data into collections with homogeneous security postures ensures that `list` operations can be securely performed without needing to filter based on document content.  The `teamId` denormalization in the schedulers, monitors, logs, and alerts collections enable QAPs because rules can check team membership directly on the document without needing to `get()` data from other documents.\n\n**Global Roles (DBAC):** While not explicitly used in this design, if admin roles are required, a dedicated `/roles_admin/{uid}` collection would be used. The existence of a document in this collection grants admin privileges.\n\nThis structure facilitates robust security rules that are easy to understand, maintain, and debug, while also providing the scalability needed for a growing application."
+  }
+}

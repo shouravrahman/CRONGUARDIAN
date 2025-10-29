@@ -1,0 +1,160 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Secure user profile information.
+     * @path /users/{userId}
+     * @allow (create) Authenticated user can create their own profile.
+     * @allow (get, update, delete) Authenticated user can access and modify their own profile.
+     * @deny (create) An unauthenticated user cannot create a user profile.
+     * @deny (get, update, delete) Authenticated user cannot access or modify other user profiles.
+     * @principle Enforces document ownership for writes.
+     */
+    match /users/{userId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      allow get: if isSignedIn() && isOwner(userId);
+      allow list: if false; // User listing is not permitted.
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isSignedIn() && isOwner(userId);
+      allow delete: if isSignedIn() && isOwner(userId);
+    }
+
+    /**
+     * @description Secure team information.
+     * @path /teams/{teamId}
+     * @allow (create) Authenticated user can create a team. //TODO: Add team creator role after creation
+     * @allow (get, list) Authenticated user can access team information if they are a member.
+     * @allow (update, delete) Authenticated user can modify team information if they are the owner. //TODO: Add owner role
+     * @deny (create, get, list, update, delete) An unauthenticated user cannot create, access, or modify team information.
+     * @principle Enforces team-based access control.
+     */
+    match /teams/{teamId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      // TODO: Implement team membership check.  For prototyping, allow anyone signed in.
+      function isTeamMember(teamId) {
+        return isSignedIn();
+      }
+
+      allow get: if isSignedIn() && isTeamMember(teamId);
+      allow list: if isSignedIn() && isTeamMember(teamId);
+      allow create: if isSignedIn();
+      allow update: if isSignedIn() && isTeamMember(teamId); // TODO: Restrict to team admins/owners.
+      allow delete: if isSignedIn() && isTeamMember(teamId); // TODO: Restrict to team admins/owners.
+    }
+
+    /**
+     * @description Secure scheduled jobs associated with a team.
+     * @path /teams/{teamId}/schedulers/{schedulerId}
+     * @allow (create) Authenticated user can create a scheduler within a team if they are a member.
+     * @allow (get, list) Authenticated user can access schedulers within a team if they are a member.
+     * @allow (update, delete) Authenticated user can modify schedulers within a team if they are the owner. //TODO: Add owner role
+     * @deny (create, get, list, update, delete) An unauthenticated user cannot create, access, or modify schedulers.
+     * @principle Enforces team-based access control for schedulers.
+     */
+    match /teams/{teamId}/schedulers/{schedulerId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      // TODO: Implement team membership check.  For prototyping, allow anyone signed in.
+      function isTeamMember(teamId) {
+        return isSignedIn();
+      }
+
+      allow get: if isSignedIn() && isTeamMember(teamId);
+      allow list: if isSignedIn() && isTeamMember(teamId);
+      allow create: if isSignedIn() && isTeamMember(teamId);
+      allow update: if isSignedIn() && isTeamMember(teamId);
+      allow delete: if isSignedIn() && isTeamMember(teamId);
+    }
+
+    /**
+     * @description Secure monitors for scheduled jobs.
+     * @path /teams/{teamId}/schedulers/{schedulerId}/monitors/{monitorId}
+     * @allow (create) Authenticated user can create a monitor within a team if they are a member.
+     * @allow (get, list) Authenticated user can access monitors within a team if they are a member.
+     * @allow (update, delete) Authenticated user can modify monitors within a team if they are the owner. //TODO: Add owner role
+     * @deny (create, get, list, update, delete) An unauthenticated user cannot create, access, or modify monitors.
+     * @principle Enforces team-based access control for monitors.
+     */
+    match /teams/{teamId}/schedulers/{schedulerId}/monitors/{monitorId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      // TODO: Implement team membership check.  For prototyping, allow anyone signed in.
+      function isTeamMember(teamId) {
+        return isSignedIn();
+      }
+
+      allow get: if isSignedIn() && isTeamMember(teamId);
+      allow list: if isSignedIn() && isTeamMember(teamId);
+      allow create: if isSignedIn() && isTeamMember(teamId);
+      allow update: if isSignedIn() && isTeamMember(teamId);
+      allow delete: if isSignedIn() && isTeamMember(teamId);
+    }
+
+    /**
+     * @description Secure log entries for scheduled jobs.
+     * @path /teams/{teamId}/schedulers/{schedulerId}/logs/{logId}
+     * @allow (create) Authenticated user can create a log within a team if they are a member. //TODO: Probably only the backend
+     * @allow (get, list) Authenticated user can access logs within a team if they are a member.
+     * @allow (update, delete) Authenticated user can modify logs within a team if they are the owner. //TODO: Add owner role, probably only the backend
+     * @deny (create, get, list, update, delete) An unauthenticated user cannot create, access, or modify logs.
+     * @principle Enforces team-based access control for logs.
+     */
+    match /teams/{teamId}/schedulers/{schedulerId}/logs/{logId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      // TODO: Implement team membership check.  For prototyping, allow anyone signed in.
+      function isTeamMember(teamId) {
+        return isSignedIn();
+      }
+
+      allow get: if isSignedIn() && isTeamMember(teamId);
+      allow list: if isSignedIn() && isTeamMember(teamId);
+      allow create: if isSignedIn() && isTeamMember(teamId);
+      allow update: if isSignedIn() && isTeamMember(teamId);
+      allow delete: if isSignedIn() && isTeamMember(teamId);
+    }
+
+    /**
+     * @description Secure alerts triggered by monitors.
+     * @path /teams/{teamId}/schedulers/{schedulerId}/monitors/{monitorId}/alerts/{alertId}
+     * @allow (create) Authenticated user can create an alert within a team if they are a member. //TODO: Probably only the backend
+     * @allow (get, list) Authenticated user can access alerts within a team if they are a member.
+     * @allow (update, delete) Authenticated user can modify alerts within a team if they are the owner. //TODO: Add owner role, probably only the backend
+     * @deny (create, get, list, update, delete) An unauthenticated user cannot create, access, or modify alerts.
+     * @principle Enforces team-based access control for alerts.
+     */
+    match /teams/{teamId}/schedulers/{schedulerId}/monitors/{monitorId}/alerts/{alertId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      // TODO: Implement team membership check.  For prototyping, allow anyone signed in.
+      function isTeamMember(teamId) {
+        return isSignedIn();
+      }
+
+      allow get: if isSignedIn() && isTeamMember(teamId);
+      allow list: if isSignedIn() && isTeamMember(teamId);
+      allow create: if isSignedIn() && isTeamMember(teamId);
+      allow update: if isSignedIn() && isTeamMember(teamId);
+      allow delete: if isSignedIn() && isTeamMember(teamId);
+    }
+  }
+}
