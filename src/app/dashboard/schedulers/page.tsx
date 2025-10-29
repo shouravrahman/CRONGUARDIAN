@@ -11,16 +11,32 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { CreateSchedulerDialog } from "@/components/dashboard/schedulers/CreateSchedulerDialog";
-import { useState, useMemo } from "react";
-import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
-import { collection, query, where } from "firebase/firestore";
+import { useState } from "react";
+import { useUser, useFirestore, useCollection, useMemoFirebase, deleteDocumentNonBlocking } from "@/firebase";
+import { collection, query, doc } from "firebase/firestore";
 import { Skeleton } from "@/components/ui/skeleton";
+import { DeleteSchedulerDialog } from "@/components/dashboard/schedulers/DeleteSchedulerDialog";
+import { useToast } from "@/hooks/use-toast";
 
+
+// Define the scheduler type based on your schema
+interface Scheduler {
+    id: string;
+    name: string;
+    schedule: string;
+    targetUrl: string;
+    teamId: string;
+}
 
 export default function SchedulersPage() {
     const [isCreateDialogOpen, setCreateDialogOpen] = useState(false);
+    const [isDeleteDialogOpen, setDeleteDialogOpen] = useState(false);
+    const [selectedScheduler, setSelectedScheduler] = useState<Scheduler | null>(null);
+    const [isDeletePending, setDeletePending] = useState(false);
+
     const { user, isUserLoading } = useUser();
     const firestore = useFirestore();
+    const { toast } = useToast();
 
     // To be replaced with actual team logic
     const teamId = 'team-placeholder';
@@ -30,9 +46,41 @@ export default function SchedulersPage() {
         return query(collection(firestore, `teams/${teamId}/schedulers`));
     }, [firestore, teamId]);
 
-    const { data: schedulers, isLoading: schedulersLoading } = useCollection(schedulersQuery);
+    const { data: schedulers, isLoading: schedulersLoading } = useCollection<Scheduler>(schedulersQuery);
 
     const isLoading = isUserLoading || schedulersLoading;
+
+    const handleDeleteClick = (scheduler: Scheduler) => {
+        setSelectedScheduler(scheduler);
+        setDeleteDialogOpen(true);
+    };
+
+    const handleDeleteConfirm = async () => {
+        if (!firestore || !selectedScheduler) return;
+
+        setDeletePending(true);
+        const schedulerRef = doc(firestore, `teams/${teamId}/schedulers/${selectedScheduler.id}`);
+        
+        try {
+            await deleteDocumentNonBlocking(schedulerRef);
+            toast({
+                title: "Scheduler Deleted",
+                description: `The scheduler "${selectedScheduler.name}" has been deleted.`,
+            });
+            setDeleteDialogOpen(false);
+            setSelectedScheduler(null);
+        } catch (error) {
+            console.error("Error deleting scheduler: ", error);
+            toast({
+                variant: 'destructive',
+                title: 'Error',
+                description: 'Could not delete the scheduler. Please try again.'
+            });
+        } finally {
+            setDeletePending(false);
+        }
+    };
+
 
     return (
         <div>
@@ -103,7 +151,10 @@ export default function SchedulersPage() {
                                                 <DropdownMenuContent align="end">
                                                     <DropdownMenuItem>Edit</DropdownMenuItem>
                                                     <DropdownMenuItem>Pause</DropdownMenuItem>
-                                                    <DropdownMenuItem className="text-destructive">
+                                                    <DropdownMenuItem
+                                                        className="text-destructive"
+                                                        onClick={() => handleDeleteClick(scheduler)}
+                                                    >
                                                         <Trash2 className="w-4 h-4 mr-2" />
                                                         Delete
                                                     </DropdownMenuItem>
@@ -133,6 +184,13 @@ export default function SchedulersPage() {
             </Card>
 
             <CreateSchedulerDialog open={isCreateDialogOpen} onOpenChange={setCreateDialogOpen} teamId={teamId} />
+            <DeleteSchedulerDialog
+                open={isDeleteDialogOpen}
+                onOpenChange={setDeleteDialogOpen}
+                onConfirm={handleDeleteConfirm}
+                isPending={isDeletePending}
+                schedulerName={selectedScheduler?.name}
+            />
         </div>
     );
 }

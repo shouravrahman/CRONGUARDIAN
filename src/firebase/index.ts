@@ -3,7 +3,7 @@
 import { firebaseConfig } from '@/firebase/config';
 import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
-import { getFirestore, addDoc, setDoc, updateDoc, deleteDoc } from 'firebase/firestore'
+import { getFirestore, addDoc, setDoc, updateDoc, deleteDoc, doc } from 'firebase/firestore'
 
 // IMPORTANT: DO NOT MODIFY THIS FUNCTION
 export function initializeFirebase() {
@@ -50,4 +50,4 @@ export * from './errors';
 export * from './error-emitter';
 
 // Re-export firestore functions for convenience
-export { addDoc, setDoc, updateDoc, deleteDoc };
+export { addDoc, setDoc, updateDoc, deleteDoc, doc };
