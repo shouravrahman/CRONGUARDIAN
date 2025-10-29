@@ -59,13 +59,14 @@ export function DashboardSidebar() {
           <SidebarGroupLabel>Primary</SidebarGroupLabel>
           {menuItems.map(({ href, label, icon }) => (
             <SidebarMenuItem key={href}>
-              <Link href={href} legacyBehavior passHref>
+              <Link href={href} passHref>
                 <SidebarMenuButton
+                  asChild
                   isActive={pathname === href}
                   icon={icon}
                   tooltip={{ children: label }}
                 >
-                  {label}
+                  <span>{label}</span>
                 </SidebarMenuButton>
               </Link>
             </SidebarMenuItem>
@@ -76,13 +77,14 @@ export function DashboardSidebar() {
         <SidebarMenu>
           {bottomMenuItems.map(({ href, label, icon }) => (
              <SidebarMenuItem key={href}>
-               <Link href={href} legacyBehavior passHref>
+               <Link href={href} passHref>
                  <SidebarMenuButton
+                    asChild
                     isActive={pathname.startsWith(href)}
                     icon={icon}
                     tooltip={{ children: label }}
                  >
-                   {label}
+                   <span>{label}</span>
                  </SidebarMenuButton>
                </Link>
              </SidebarMenuItem>
