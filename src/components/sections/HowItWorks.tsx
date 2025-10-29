@@ -36,41 +36,39 @@ const ImageFrame = ({ src, alt, hint }: { src: string, alt: string, hint: string
 
 export function HowItWorks() {
   return (
-    <section className="py-20 bg-background md:py-24">
-      <div className="container">
-        <div className="max-w-2xl mx-auto mb-16 text-center">
-          <h2 className="text-3xl font-bold md:text-4xl font-headline">How does it work?</h2>
-        </div>
+    <section className="py-20 md:py-24">
+      <div className="max-w-2xl mx-auto mb-16 text-center">
+        <h2 className="text-3xl font-bold md:text-4xl font-headline">Simple Setup, Powerful Results</h2>
+      </div>
 
-        <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
-          <div>
-            <h3 className="text-2xl font-bold font-headline">Job Scheduler</h3>
-            <p className="mt-4 text-lg text-foreground/70">
-              Do you want to automate tasks but don't want to handle all the complicated job scheduling part?
-            </p>
-            <ul className="mt-8 space-y-6">
-              <Step number={1} title="Set your schedule" description="We support time intervals and cron expressions." />
-              <Step number={2} title="Define the target URL" description="It can be a webhook or any API endpoint that runs your job function." />
-              <Step number={3} title="We handle the rest" description="We will send an HTTP request to your Target URL according to the schedule. It just works." />
-            </ul>
-          </div>
-          {schedulerImage && <ImageFrame src={schedulerImage.imageUrl} alt={schedulerImage.description} hint={schedulerImage.imageHint} />}
+      <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
+        <div>
+          <h3 className="text-2xl font-bold font-headline">Automated Job Scheduling</h3>
+          <p className="mt-4 text-lg text-foreground/70">
+            Tired of managing complex scheduling infrastructure? Let us handle it.
+          </p>
+          <ul className="mt-8 space-y-6">
+            <Step number={1} title="Set Your Schedule" description="Use simple time intervals or powerful cron expressions." />
+            <Step number={2} title="Define Your Target URL" description="Point to any webhook or API endpoint that executes your job." />
+            <Step number={3} title="We Handle the Rest" description="Our reliable infrastructure sends HTTP requests on your schedule. It just works." />
+          </ul>
         </div>
-        
-        <div className="grid items-center gap-12 mt-20 lg:grid-cols-2 lg:gap-20">
-          <div className="lg:order-2">
-            <h3 className="text-2xl font-bold font-headline">Job Monitoring</h3>
-            <p className="mt-4 text-lg text-foreground/70">
-              Have you lost data, money or customers because your cron jobs stopped running?
-            </p>
-            <ul className="mt-8 space-y-6">
-              <Step number={1} title="You set up your monitor" description="Creating and integrating a new monitor with your job is a breeze." />
-              <Step number={2} title="We continuously monitor" description="After your job makes the first ping we will start monitoring your job according to the schedule." />
-              <Step number={3} title="We send you alerts" description="If your job fails to run on schedule or runs longer than it should we will notify you. We support Email, Slack, SMS, Webhook and PagerDuty integrations." />
-            </ul>
-          </div>
-          {monitorImage && <div className="lg:order-1"><ImageFrame src={monitorImage.imageUrl} alt={monitorImage.description} hint={monitorImage.imageHint} /></div>}
+        {schedulerImage && <ImageFrame src={schedulerImage.imageUrl} alt={schedulerImage.description} hint={schedulerImage.imageHint} />}
+      </div>
+      
+      <div className="grid items-center gap-12 mt-20 lg:grid-cols-2 lg:gap-20">
+        <div className="lg:order-2">
+          <h3 className="text-2xl font-bold font-headline">Proactive Job Monitoring</h3>
+          <p className="mt-4 text-lg text-foreground/70">
+            Don't let silent failures cost you money, data, or customer trust.
+          </p>
+          <ul className="mt-8 space-y-6">
+            <Step number={1} title="Create a Monitor" description="Integrating a new monitor with your job is a breeze and takes seconds." />
+            <Step number={2} title="We Watch Continuously" description="After the first ping, we monitor your job's pulse according to its schedule." />
+            <Step number={3} title="Get Notified Instantly" description="If your job fails or runs too long, we notify you via Email, Slack, SMS, and more." />
+          </ul>
         </div>
+        {monitorImage && <div className="lg:order-1"><ImageFrame src={monitorImage.imageUrl} alt={monitorImage.description} hint={monitorImage.imageHint} /></div>}
       </div>
     </section>
   );

@@ -14,12 +14,14 @@ export default function Home() {
       <Header />
       <main className="flex-1">
         <Hero />
-        <Features />
-        <HowItWorks />
-        <Testimonials />
-        <Pricing />
-        <Faq />
-        <Cta />
+        <div className="container px-4 mx-auto">
+          <Features />
+          <HowItWorks />
+          <Testimonials />
+          <Pricing />
+          <Faq />
+          <Cta />
+        </div>
       </main>
       <Footer />
     </div>
