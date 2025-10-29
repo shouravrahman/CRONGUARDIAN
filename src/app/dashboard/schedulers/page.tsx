@@ -3,17 +3,36 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { PlusCircle, MoreHorizontal, Clock, Trash2 } from "lucide-react";
+import { PlusCircle, MoreHorizontal, Clock, Trash2, Loader2 } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { CreateSchedulerDialog } from "@/components/dashboard/schedulers/CreateSchedulerDialog";
+import { useState, useMemo } from "react";
+import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
+import { collection, query, where } from "firebase/firestore";
+import { Skeleton } from "@/components/ui/skeleton";
+
 
 export default function SchedulersPage() {
-    // Mock data - in the future this will come from Firestore
-    const schedulers:any[] = [];
+    const [isCreateDialogOpen, setCreateDialogOpen] = useState(false);
+    const { user, isUserLoading } = useUser();
+    const firestore = useFirestore();
+
+    // To be replaced with actual team logic
+    const teamId = 'team-placeholder';
+
+    const schedulersQuery = useMemoFirebase(() => {
+        if (!firestore || !teamId) return null;
+        return query(collection(firestore, `teams/${teamId}/schedulers`));
+    }, [firestore, teamId]);
+
+    const { data: schedulers, isLoading: schedulersLoading } = useCollection(schedulersQuery);
+
+    const isLoading = isUserLoading || schedulersLoading;
 
     return (
         <div>
@@ -22,7 +41,7 @@ export default function SchedulersPage() {
                     <h1 className="text-3xl font-bold">Schedulers</h1>
                     <p className="text-muted-foreground">Manage and monitor your cron jobs.</p>
                 </div>
-                <Button>
+                <Button onClick={() => setCreateDialogOpen(true)}>
                     <PlusCircle className="w-4 h-4 mr-2" />
                     New Scheduler
                 </Button>
@@ -45,7 +64,24 @@ export default function SchedulersPage() {
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {schedulers.length > 0 ? (
+                            {isLoading ? (
+                                <>
+                                    <TableRow>
+                                        <TableCell><Skeleton className="h-4 w-[150px]" /></TableCell>
+                                        <TableCell><Skeleton className="h-4 w-[100px]" /></TableCell>
+                                        <TableCell><Skeleton className="h-4 w-[250px]" /></TableCell>
+                                        <TableCell><Skeleton className="h-4 w-[80px]" /></TableCell>
+                                        <TableCell><Skeleton className="h-8 w-8 rounded-full" /></TableCell>
+                                    </TableRow>
+                                    <TableRow>
+                                        <TableCell><Skeleton className="h-4 w-[120px]" /></TableCell>
+                                        <TableCell><Skeleton className="h-4 w-[120px]" /></TableCell>
+                                        <TableCell><Skeleton className="h-4 w-[200px]" /></TableCell>
+                                        <TableCell><Skeleton className="h-4 w-[80px]" /></TableCell>
+                                        <TableCell><Skeleton className="h-8 w-8 rounded-full" /></TableCell>
+                                    </TableRow>
+                                </>
+                            ) : schedulers && schedulers.length > 0 ? (
                                 schedulers.map((scheduler) => (
                                     <TableRow key={scheduler.id} className="hover:bg-muted/50 transition-colors">
                                         <TableCell className="font-medium">{scheduler.name}</TableCell>
@@ -83,7 +119,7 @@ export default function SchedulersPage() {
                                             <Clock className="w-12 h-12 text-muted-foreground/50" />
                                             <h3 className="text-xl font-semibold">No schedulers yet</h3>
                                             <p className="text-muted-foreground">Get started by creating your first scheduled job.</p>
-                                            <Button size="sm" className="mt-2">
+                                            <Button size="sm" className="mt-2" onClick={() => setCreateDialogOpen(true)}>
                                                 <PlusCircle className="w-4 h-4 mr-2" />
                                                 New Scheduler
                                             </Button>
@@ -95,6 +131,8 @@ export default function SchedulersPage() {
                     </Table>
                 </CardContent>
             </Card>
+
+            <CreateSchedulerDialog open={isCreateDialogOpen} onOpenChange={setCreateDialogOpen} teamId={teamId} />
         </div>
     );
 }
