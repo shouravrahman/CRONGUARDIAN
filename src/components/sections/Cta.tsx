@@ -13,7 +13,7 @@ export function Cta() {
         </p>
         <div className="mt-8">
           <Button asChild size="lg">
-            <Link href="#">Start Your Free Trial</Link>
+            <Link href="/signup">Start Your Free Trial</Link>
           </Button>
            <p className="mt-3 text-sm text-foreground/60">7-day free trial. No credit card required.</p>
         </div>

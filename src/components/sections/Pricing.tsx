@@ -1,6 +1,7 @@
 import { Check } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import Link from 'next/link';
 
 const plans = [
   {
@@ -15,6 +16,7 @@ const plans = [
     ],
     cta: 'Get started',
     popular: false,
+    href: '/signup'
   },
   {
     name: 'Startup',
@@ -29,6 +31,7 @@ const plans = [
     ],
     cta: 'Get started',
     popular: true,
+    href: '/signup'
   },
   {
     name: 'Business',
@@ -44,6 +47,7 @@ const plans = [
     ],
     cta: 'Get started',
     popular: false,
+    href: '/signup'
   },
   {
     name: 'Enterprise',
@@ -58,6 +62,7 @@ const plans = [
     ],
     cta: 'Contact us',
     popular: false,
+    href: '#'
   },
 ];
 
@@ -91,8 +96,8 @@ export function Pricing() {
               </ul>
             </CardContent>
             <CardFooter>
-              <Button className="w-full" variant={plan.popular ? 'default' : 'outline'}>
-                {plan.cta}
+              <Button className="w-full" variant={plan.popular ? 'default' : 'outline'} asChild>
+                <Link href={plan.href}>{plan.cta}</Link>
               </Button>
             </CardFooter>
           </Card>
